@@ -1,0 +1,363 @@
+RIVIUM STUDIO - Versión Revista (editable)
+-----------------------------------------
+Archivos incluidos:
+- index.html
+- style.css
+- script.js
+- projects.json  (editable: lista de proyectos, títulos, tipos y descripciones)
+- rivium-logo.png
+- render1.png, render2.png, render3.png
+- /admin (Netlify CMS scaffolding)
+
+Cómo editar textos (rápido):
+- Abre projects.json y edita los títulos o descripciones. Guarda.
+- Sube los archivos actualizados a Netlify (Deploys -> Drag and drop deploy) o usa tu flujo de Git.
+
+Activar Netlify CMS (opcional):
+- Para activar el panel /admin con Git Gateway, sigue la guía oficial de Netlify CMS:
+  https://www.netlifycms.org/docs/intro/
+- El archivo admin/config.yml ya está preparado con colecciones de 'projects'.
+
+Subir a Netlify:
+- Descomprime este paquete y sube la carpeta con todos los archivos a https://app.netlify.com/drop
+- O arrastra y suelta riviumstudio_revista.zip en la página de despliegue.
+
+Nota:
+- El formulario de contacto es visual por ahora. Si quieres que envíe mensajes a tu correo, dime y lo conecto (Netlify Forms, Formspree o Zoho).
+
+// script.js
+document.addEventListener('DOMContentLoaded', function(){
+  // Splash hide after animation
+  setTimeout(()=> {
+    const splash = document.getElementById('splash');
+    if (splash) splash.style.display = 'none';
+  }, 2200);
+
+  // Load projects.json
+  fetch('projects.json').then(r=>r.json()).then(projects=>{
+    const gallery = document.getElementById('gallery');
+    projects.forEach((p, idx)=>{
+      const card = document.createElement('article');
+      card.className = 'card fade-in';
+      card.innerHTML = `<img src="${p.file}" alt="${p.title}">
+        <div class="caption">
+          <h3>${p.title}</h3>
+          <p>${p.type}</p>
+        </div>`;
+      card.addEventListener('click', ()=> openLightbox(p));
+      gallery.appendChild(card);
+      // reveal on scroll
+      setTimeout(()=> card.classList.add('visible'), 80 + idx*120);
+    });
+  }).catch(err=> console.error('No se cargó projects.json', err));
+
+  // lightbox
+  const lb = document.getElementById('lightbox');
+  const lbImage = document.getElementById('lbImage');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbType = document.getElementById('lbType');
+  const lbDesc = document.getElementById('lbDesc');
+  const lbClose = document.getElementById('lbClose');
+
+  function openLightbox(project){
+    lbImage.src = project.file;
+    lbTitle.textContent = project.title;
+    lbType.textContent = project.type;
+    lbDesc.textContent = project.description;
+    lb.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(){
+    lb.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+  lbClose.addEventListener('click', closeLightbox);
+  lb.addEventListener('click', (e)=> { if(e.target===lb) closeLightbox(); });
+
+  // contact button (visual)
+  document.getElementById('contactBtn').addEventListener('click', function(){
+    alert('Formulario de contacto (visual). Cuando quieras, puedo activarlo para enviar mensajes.');
+  });
+
+  // simple intersection observer for fade-in
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, {threshold:0.12});
+  document.querySelectorAll('.fade-in').forEach(el=> io.observe(el));
+});
+
+:root{
+  --accent1:#2aa6b6;
+  --accent2:#16838e;
+  --bg1: #004e64;
+  --bg2: #00a6a6;
+  --text:#072029;
+  --muted:#6b7280;
+}
+*{box-sizing:border-box}
+body,html{margin:0;padding:0;height:100%}
+body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto; color:var(--text); background:linear-gradient(180deg, rgba(255,255,255,0.02), #ffffff);}
+
+/* Splash */
+.splash{
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--bg1),var(--bg2)); z-index:9999; transition:opacity .6s ease;
+}
+.splash-inner{ text-align:center; color:white; animation:fadeScale 2.2s ease forwards;}
+.splash-logo{width:140px; height:auto; opacity:0; transform:scale(.8); animation:logoIn 1.6s ease forwards;}
+@keyframes logoIn{ to{opacity:1; transform:scale(1);} }
+@keyframes fadeScale{ 80%{opacity:1;} 100%{opacity:0; transform:scale(1.02); visibility:hidden;}}
+
+/* Header */
+.site-header{position:sticky; top:0; z-index:50; background:transparent; padding:18px 28px;}
+.header-inner{display:flex; align-items:center; justify-content:space-between; max-width:1200px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:12px;}
+.header-logo{width:56px; display:block;}
+.brand-name{font-weight:700; letter-spacing:1px;}
+.brand-name span{color:var(--accent2)}
+.main-nav a{margin-left:18px; text-decoration:none; color:var(--text); font-weight:600}
+
+/* Intro */
+.intro{padding:80px 20px 40px; background:linear-gradient(135deg,var(--bg1),var(--bg2)); color:white}
+.intro-wrap{max-width:1100px;margin:0 auto;text-align:left}
+.intro h1{font-size:36px;margin:0 0 10px}
+.lead{opacity:.95}
+
+/* Designs section */
+.designs{padding:60px 20px; background:linear-gradient(180deg, rgba(0,160,150,0.03), rgba(255,255,255,0.02))}
+.container{max-width:1200px;margin:0 auto}
+.designs h2{text-align:center;margin-bottom:6px}
+.intro-text{text-align:center;color:var(--muted);max-width:900px;margin:10px auto 36px}
+
+/* Gallery - magazine style thumbnails in grid */
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(10,20,30,0.06);display:flex;flex-direction:column;cursor:pointer;transition:transform .25s ease;min-height:280px}
+.card img{width:100%;height:auto;display:block}
+.card .caption{padding:14px}
+.card h3{margin:0;font-size:18px}
+.card p{margin:8px 0 0;color:var(--muted);font-size:14px}
+
+/* Lightbox */
+.lightbox{position:fixed;inset:0;background:rgba(5,10,12,0.7);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:999}
+.lightbox[aria-hidden="false"]{opacity:1;pointer-events:auto}
+.lightbox-content{background:linear-gradient(90deg,var(--bg1),var(--bg2));max-width:1100px;width:94%;border-radius:10px;display:flex;gap:20px;padding:18px;color:white;align-items:stretch}
+.lb-media{flex:1;display:flex;align-items:center;justify-content:center}
+.lb-media img{max-width:100%;max-height:80vh;border-radius:8px}
+.lb-info{width:360px;overflow:auto;padding:6px 12px}
+.lb-info h3{margin-top:0}
+.lb-info .muted{opacity:.85;color:rgba(255,255,255,0.9)}
+
+/* Contact */
+.contact{padding:60px 20px;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:white}
+.contact-wrap{max-width:900px;margin:0 auto;text-align:left}
+.contact h2{margin-top:0}
+.contact-intro{color:rgba(255,255,255,0.9)}
+.contact-form{margin-top:18px;display:grid;gap:10px}
+.contact-form input, .contact-form textarea{padding:12px;border-radius:8px;border:none;font-size:15px}
+.contact-form button{background:rgba(255,255,255,0.95);color:var(--bg1);padding:12px;border-radius:8px;border:none;font-weight:700;cursor:pointer}
+
+/* Footer */
+.site-footer{padding:20px;text-align:center;background:linear-gradient(180deg, rgba(0,0,0,0.06), transparent);color:var(--muted)}
+
+/* Animations on scroll */
+.fade-in{opacity:0;transform:translateY(10px);transition:all .6s ease}
+.fade-in.visible{opacity:1;transform:none}
+
+/* Responsive */
+@media(max-width:900px){
+  .lightbox-content{flex-direction:column}
+  .lb-info{width:auto}
+}
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>RIVIUM STUDIO — Diseños RIVIUM</title>
+<link rel="icon" href="rivium-logo.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Estilos para la galería */
+  #gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px; /* espacio entre imágenes */
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .gallery-img {
+    max-width: 300px; /* tamaño máximo */
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    cursor: pointer; /* para Lightbox */
+    border-radius: 5px;
+    transition: transform 0.3s ease;
+  }
+
+  .gallery-img:hover {
+    transform: scale(1.05);
+  }
+
+  /* Lightbox básico */
+  .lightbox {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+
+  .lightbox-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+  }
+
+  .lightbox-content img {
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+  }
+
+  .lb-close {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    background: #fff;
+    border: none;
+    font-size: 30px;
+    border-radius: 50%;
+    width: 40px; height: 40px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<!-- Splash logo animation -->
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <img src="rivium-logo.png" alt="Rivium Studio" class="splash-logo">
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="rivium-logo.png" alt="Rivium Logo" class="header-logo">
+      <div class="brand-name">RIVIUM <span>STUDIO</span></div>
+    </div>
+    <nav class="main-nav">
+      <a href="#intro">Inicio</a>
+      <a href="#designs">Diseños RIVIUM</a>
+      <a href="#contact">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="intro" class="intro">
+    <div class="intro-wrap">
+      <h1>Transformamos ideas en espacios que inspiran</h1>
+      <p class="lead">Renderizado · Recorridos virtuales · Planos · Proyectos arquitectónicos</p>
+    </div>
+  </section>
+
+  <section id="designs" class="designs">
+    <div class="container">
+      <h2>Diseños RIVIUM</h2>
+      <p class="intro-text">Cada uno de nuestros diseños refleja la pasión por la arquitectura, la luz y la forma. En RIVIUM STUDIO, transformamos ideas en espacios que inspiran.</p>
+
+      <!-- Galería de imágenes -->
+      <div id="gallery" class="gallery">
+        <img src="render1.png" alt="Render diseño 1" class="gallery-img" onclick="openLightbox(this)">
+        <img src="render2.png" alt="Render diseño 2" class="gallery-img" onclick="openLightbox(this)">
+        <img src="render3.png" alt="Render diseño 3" class="gallery-img" onclick="openLightbox(this)">
+        <img src="render4.png" alt="Render de diseño arquitectónico" class="gallery-img" onclick="openLightbox(this)">
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox modal -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lightbox-content">
+      <button id="lbClose" class="lb-close">×</button>
+      <div class="lb-media">
+        <img id="lbImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <section id="contact" class="contact">
+    <div class="contact-wrap">
+      <h2>Contacto</h2>
+      <p class="contact-intro">🏗️ <strong>¿Tienes un proyecto en mente?</strong><br>
+      En <strong>RIVIUM STUDIO</strong> creemos que toda gran obra comienza con una conversación. Cuéntanos tus ideas y déjanos ayudarte a transformarlas en espacios únicos.</p>
+
+      <form class="contact-form" id="contactForm">
+        <input type="text" name="name" placeholder="Nombre" required>
+        <input type="email" name="email" placeholder="Correo electrónico" required>
+        <textarea name="message" placeholder="Tu mensaje" rows="5" required></textarea>
+        <button type="button" id="contactBtn">Enviar mensaje</button>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>© 2025 RIVIUM STUDIO — Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  // Lightbox
+  const lightbox = document.getElementById('lightbox');
+  const lbImage = document.getElementById('lbImage');
+  const lbClose = document.getElementById('lbClose');
+
+  function openLightbox(img) {
+    lbImage.src = img.src;
+    lightbox.style.display = 'flex';
+    lightbox.setAttribute('aria-hidden', 'false');
+  }
+
+  lbClose.addEventListener('click', () => {
+    lightbox.style.display = 'none';
+    lightbox.setAttribute('aria-hidden', 'true');
+  });
+</script>
+</body>
+</html>
+
+[
+  {
+    "file": "render1.png",
+    "title": "Casa Moderna de Campo",
+    "type": "Residencial",
+    "description": "Este proyecto refleja la unión entre lo natural y lo contemporáneo. Los amplios ventanales permiten que la luz se deslice suavemente a través de los espacios, iluminando materiales nobles como la madera y la piedra. Cada línea fue pensada para crear armonía con el entorno: muros claros que respiran, techos que se abren al horizonte y un interior que invita a la calma. El concepto principal fue lograr una casa donde la sencillez se convierte en elegancia, donde cada rincón transmite paz y conexión con la naturaleza."
+  },
+  {
+    "file": "render2.png",
+    "title": "Residencia Familiar Contemporánea",
+    "type": "Residencial",
+    "description": "Una vivienda pensada para quienes buscan modernidad sin perder calidez. El diseño se basa en líneas limpias y materiales sobrios, creando un equilibrio perfecto entre estética y funcionalidad. La iluminación natural atraviesa los espacios abiertos, resaltando los acabados y generando una sensación de amplitud. Los espacios fueron diseñados con la vida cotidiana en mente: áreas comunes amplias, zonas privadas íntimas y un lenguaje arquitectónico que transmite seguridad, orden y elegancia."
+  },
+  {
+    "file": "render3.png",
+    "title": "Casa Minimalista Urbana",
+    "type": "Residencial",
+    "description": "Una propuesta audaz que busca la belleza en lo esencial. El concreto, el vidrio y la madera se convierten en protagonistas de una estética moderna y limpia. La composición juega con la luz y las sombras, transformando el espacio en una experiencia visual cambiante a lo largo del día. El diseño apuesta por la funcionalidad inteligente: muros flotantes, espacios conectados visualmente y una paleta de colores neutros que acentúan la serenidad del conjunto."
+  },
+  {
+    "file": "render4.png",
+    "title": "Dormitorio",
+    "type": "Residencial",
+    "description": "La calma se construye en los detalles. Este dormitorio fue concebido bajo un concepto minimalista contemporáneo, donde la textura de la madera se convierte en el hilo conductor del diseño, aportando calidez y equilibrio a un espacio dominado por la serenidad visual. La iluminación tenue y el contraste entre materiales naturales y superficies neutras crean una atmósfera que invita al descanso y a la contemplación. Cada línea, cada sombra, cada textura ha sido cuidadosamente pensada para reflejar la armonía entre funcionalidad, estética y confort. En Rivium Studio, diseñamos espacios que hablan por sí mismos, que cuentan historias a través de la luz, la materia y la emoción."
+  }
+]
